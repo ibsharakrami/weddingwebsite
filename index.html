@@ -16,20 +16,6 @@ body.ur .en,body:not(.ur) .ur{display:none!important}
 .script{font-family:"Pinyon Script",cursive;font-weight:400;background:linear-gradient(100deg,#a87a35,#dcb872 40%,#a87a35 75%,#d0aa62);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25;padding:0 .1em}
 a{color:var(--wine)}button,input,textarea{font:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-@media (max-width:480px){
-body{font-size:17px}
-main>section{padding-left:12px;padding-right:12px}
-.frame{padding:52px 18px 44px}.gift{padding:56px 18px}
-.frame .c,.gift .c{width:34px;height:34px}
-.nm{letter-spacing:.03em;overflow-wrap:anywhere}
-.date{gap:8px}.date .caps{font-size:10px;letter-spacing:.14em}
-.cnt{gap:8px}.cnt>i{font-size:16px}
-.ev{grid-template-columns:54px minmax(0,1fr);gap:14px}
-.bt{padding:10px 18px}
-.bar{top:8px;right:8px}
-.seal{width:104px;height:104px}.etxt{top:calc(44% + 70px)}
-}
-@media (max-height:620px){.etxt{top:calc(44% + 62px)}.etxt .who{margin:2px 0 6px}.etxt .cpl{margin:4px 0 12px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -138,7 +124,7 @@ main>section{padding:clamp(56px,10vw,90px) 18px;text-align:center}
 .date .d{font:400 clamp(66px,16vw,92px)/.9 "Pinyon Script",cursive}
 .hijri{margin-top:12px;color:var(--soft);font-style:italic;font-size:16px}
 </style>
-<section>
+<section class="cardsec">
  <div class="frame card rv">
   <svg class="c c1"><use href="#sprig"/></svg><svg class="c c2"><use href="#sprig"/></svg><svg class="c c3"><use href="#sprig"/></svg><svg class="c c4"><use href="#sprig"/></svg>
   <div class="ar ar1" lang="ar">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
@@ -307,6 +293,38 @@ main>section{padding:clamp(56px,10vw,90px) 18px;text-align:center}
  <svg class="mono"><use href="#mono"/></svg>
 </section>
 </main>
+<style>
+@media (max-width:480px){
+body{font-size:17px}
+main>section{padding-left:12px;padding-right:12px}
+.frame{padding:52px 18px 44px}.gift{padding:56px 18px}
+.frame .c,.gift .c{width:34px;height:34px}
+.nm{letter-spacing:.03em;overflow-wrap:anywhere}
+.date{gap:8px}.date .caps{font-size:10px;letter-spacing:.14em}
+.cnt{gap:8px}.cnt>i{font-size:16px}
+.ev{grid-template-columns:54px minmax(0,1fr);gap:14px}
+.bt{padding:10px 18px}
+.bar{top:8px;right:8px}
+.seal{width:104px;height:104px}.etxt{top:calc(44% + 70px)}
+}
+@media (max-height:620px){.etxt{top:calc(44% + 62px)}.etxt .who{margin:2px 0 6px}.etxt .cpl{margin:4px 0 12px}}
+@media (max-width:600px){
+.cardsec{min-height:100svh;padding:58px 10px 10px!important;display:flex}
+.cardsec .card{width:100%;min-height:calc(100svh - 68px);display:flex;flex-direction:column;justify-content:space-evenly;padding:clamp(30px,5svh,48px) 16px clamp(26px,4svh,40px)}
+.card .ar1{font-size:clamp(20px,3.2svh,26px);line-height:1.4}
+.card .mono{width:clamp(40px,6.5svh,60px);height:clamp(50px,8svh,74px);margin:0 auto}
+.dear{font-size:clamp(28px,5svh,40px);margin:0}
+.req{font-size:clamp(14px,2.15svh,17px);line-height:1.45;margin:0 auto}
+.nm{font-size:clamp(22px,3.6svh,30px)}
+.nm+.of{font-size:clamp(13px,1.9svh,15px);line-height:1.35;margin-top:2px}
+.amp{font-size:clamp(30px,4.6svh,42px);margin:0}
+.date{margin-top:0;gap:6px}
+.date .caps{font-size:10px;letter-spacing:.12em;white-space:nowrap;padding:4px 0}
+.date .d{font-size:clamp(50px,8.5svh,76px)}
+.hijri{margin-top:0;font-size:clamp(13px,1.9svh,15px)}
+.lang button{min-height:32px;padding:3px 12px}
+}
+</style>
 <script>
 {
 const $=i=>document.getElementById(i);
