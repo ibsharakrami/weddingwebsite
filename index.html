@@ -350,6 +350,11 @@ const aud=$('aud'),mus=$('mus');
 function setMus(on){mus.classList.toggle('on',on);mus.setAttribute('aria-pressed',on);mus.setAttribute('aria-label',on?'Pause music':'Play music')}
 async function play(){try{aud.volume=0;await aud.play();setMus(true);let v=0;const f=setInterval(()=>{v=Math.min(.5,v+.03);aud.volume=v;if(v>=.5)clearInterval(f)},120)}catch(e){setMus(false)}}
 mus.onclick=()=>{if(aud.paused)play();else{aud.pause();setMus(false)}};
+let bgPaused=false;
+function hideStop(){if(!aud.paused){aud.pause();bgPaused=true}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideStop();else if(bgPaused){bgPaused=false;play()}});
+addEventListener('pagehide',hideStop);addEventListener('blur',()=>{if(document.hidden)hideStop()});
+addEventListener('pageshow',()=>{if(bgPaused&&!document.hidden){bgPaused=false;play()}});
 
 function fromPath(){const m=location.pathname.match(/^\/i\/([^/]+)/);if(!m)return null;let s=decodeURIComponent(m[1]);const f=/-and-family$/i.test(s);if(f)s=s.replace(/-and-family$/i,'');const q=new URLSearchParams(location.search);return {en:s.replace(/-/g,' ').trim(),ur:q.get('u')||'',f,l:q.get('l')==='ur'?'ur':'en'}}
 function route(){
