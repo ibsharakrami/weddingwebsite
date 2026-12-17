@@ -1,9 +1,24 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/i/:name", "destination": "/index.html" }
+    {
+      "source": "/i/:name",
+      "destination": "/"
+    },
+    {
+      "source": "/i/:name/",
+      "destination": "/"
+    }
   ],
   "headers": [
-    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }
