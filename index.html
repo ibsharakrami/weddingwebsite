@@ -409,6 +409,7 @@ $('rf').addEventListener('submit',e=>{e.preventDefault();
  const m=$('rMsg').value.trim();
  const txt=`Assalamu alaikum Ibshar,\n${name} — ${att==='yes'?'Joyfully attending':'Regretfully unable to attend'} the Nikah & Walima.${m?'\nMessage: '+m:''}`;
  const r={a:att,m,t:txt};ls.set(rKey(),r);showDone(r);
+ fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:guest?enc(guest):'',name,a:att,m,path:location.pathname,lang:isUr()?'ur':'en'}),keepalive:true}).catch(()=>{});
 });
 
 route();

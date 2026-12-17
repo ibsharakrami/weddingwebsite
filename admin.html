@@ -37,6 +37,14 @@ input,select,textarea{display:block;width:100%;margin-top:4px;font:inherit;font-
 #lock{min-height:100svh;display:grid;place-items:center;padding:24px;text-align:center}
 #lock .card{background:#fffdf9;border:1px solid var(--line);border-radius:16px;padding:34px 26px;width:min(360px,100%)}
 #lock .s{font:400 42px/1.2 "Pinyon Script",cursive;color:var(--gold)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.sum div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.sum b{display:block;font:500 26px Cinzel,serif;color:var(--wine)}.sum span{font-size:13px;color:var(--soft)}
+.rf[aria-pressed=true]{background:var(--wine);color:#f6e3c6}
+.r .pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.r .pill.yes{background:#e3f3e8;color:#1f6b3c}.r .pill.no{background:#f8e3e5;color:#8a1a2a}
+.r .m{margin-top:4px;font-style:italic;white-space:pre-wrap;overflow-wrap:anywhere}
+.r .when{font-size:12px;color:var(--soft)}
 #app[hidden],#lock[hidden]{display:none}
 @media(max-width:560px){.g{grid-template-columns:1fr}.g .bt{justify-content:start}}
 </style>
@@ -72,6 +80,13 @@ input,select,textarea{display:block;width:100%;margin-top:4px;font:inherit;font-
   </details>
  </div>
  <div class="box">
+  <div class="top" style="margin-bottom:10px"><h2 style="margin:0">Guest replies <span id="rCnt" class="st"></span></h2>
+   <div class="acts" style="margin:0"><button class="b2" id="rRef" type="button">Refresh</button><button class="b2" id="rCopy" type="button">Copy all</button></div></div>
+  <div class="sum" id="rSum"></div>
+  <div class="acts" role="group" aria-label="Filter replies" style="margin:0 0 12px"><button class="b2 rf" data-f="all" aria-pressed="true">All</button><button class="b2 rf" data-f="yes" aria-pressed="false">Attending</button><button class="b2 rf" data-f="no" aria-pressed="false">Not attending</button></div>
+  <div class="list" id="rList"><div class="empty">Loading replies…</div></div>
+ </div>
+ <div class="box">
   <div class="top" style="margin-bottom:10px"><h2 style="margin:0">Guests <span id="cnt" class="st"></span></h2>
    <div class="acts" style="margin:0"><button class="b2" id="copyAll" type="button">Copy all links</button></div></div>
   <label style="margin-bottom:12px"><input id="q" placeholder="Search guests" type="search"></label>
@@ -93,10 +108,9 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function unlock(){$('lock').hidden=true;$('app').hidden=false;render()}
-try{if(sessionStorage.getItem('wi-ok')===PIN_HASH)unlock()}catch(e){}
-$('lockF').addEventListener('submit',async e=>{e.preventDefault();const h=await sha($('pin').value.trim());if(h===PIN_HASH){try{sessionStorage.setItem('wi-ok',h)}catch(e){}$('pin').value='';unlock()}else{$('pinErr').hidden=false}});
-$('lockBtn').onclick=()=>{try{sessionStorage.removeItem('wi-ok')}catch(e){}$('app').hidden=true;$('lock').hidden=false};
+function unlock(){$('lock').hidden=true;$('app').hidden=false;render();loadReplies()}
+$('lockF').addEventListener('submit',async e=>{e.preventDefault();const h=await sha($('pin').value.trim());if(h===PIN_HASH){try{sessionStorage.setItem('wi-ok',h);sessionStorage.setItem('wi-pin',$('pin').value.trim())}catch(e){}$('pin').value='';unlock()}else{$('pinErr').hidden=false}});
+$('lockBtn').onclick=()=>{try{sessionStorage.removeItem('wi-ok');sessionStorage.removeItem('wi-pin')}catch(e){}$('app').hidden=true;$('lock').hidden=false};
 
 let guests=ls.get('wi-guests',[]);
 const save=()=>{ls.set('wi-guests',guests);render()};
@@ -119,6 +133,30 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('copyAll').onclick=()=>copy(guests.map(g=>`${g.en}: ${link(g)}`).join('\n'));
 $('bkCopy').onclick=()=>copy(JSON.stringify(guests));
 $('bkLoad').onclick=()=>{try{const a=JSON.parse($('bk').value);if(!Array.isArray(a))throw 0;const have=new Set(guests.map(g=>g.id));let n=0;for(const g of a)if(g&&g.id&&g.en&&!have.has(g.id)){guests.push({id:String(g.id),en:String(g.en),ur:String(g.ur||''),f:!!g.f,l:g.l==='ur'?'ur':'en',t:+g.t||Date.now()});n++}save();$('bk').value='';toast(n+' guests restored')}catch(e){toast('That backup could not be read')}};
+
+let replies=[],rF='all';
+const pin=()=>{try{return sessionStorage.getItem('wi-pin')||''}catch(e){return ''}};
+async function api(body){const r=await fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pin:pin()})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Error '+r.status);return j}
+async function loadReplies(){
+ if(!pin()){$('rList').innerHTML='<div class="empty">Lock and unlock admin once to load replies.</div>';return}
+ $('rList').innerHTML='<div class="empty">Loading replies…</div>';
+ try{replies=(await api({action:'list'})).replies||[];renderReplies()}
+ catch(e){$('rList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+}
+function renderReplies(){
+ const y=replies.filter(r=>r.a==='yes').length,n=replies.length-y;
+ $('rCnt').textContent=`(${replies.length})`;
+ $('rSum').innerHTML=`<div><b>${replies.length}</b><span>Replies</span></div><div><b>${y}</b><span>Attending</span></div><div><b>${n}</b><span>Not attending</span></div>`;
+ const arr=replies.filter(r=>rF==='all'||r.a===rF);
+ $('rList').innerHTML=arr.length?arr.map(r=>`<div class="g r"><div><div class="n">${esc(r.name)}<span class="pill ${r.a}">${r.a==='yes'?'Attending':'Not attending'}</span></div>${r.m?`<div class="m">“${esc(r.m)}”</div>`:''}<div class="when">${new Date(r.t).toLocaleString()}</div></div><div class="bt"><button data-a="rdel" data-id="${esc(r.id)}">Remove</button></div></div>`).join(''):`<div class="empty">${replies.length?'No replies in this filter.':'No replies yet.'}</div>`;
+}
+$('rRef').onclick=loadReplies;
+document.querySelectorAll('.rf').forEach(b=>b.onclick=()=>{rF=b.dataset.f;document.querySelectorAll('.rf').forEach(x=>x.setAttribute('aria-pressed',x===b));renderReplies()});
+$('rCopy').onclick=()=>copy(replies.map(r=>`${r.name} — ${r.a==='yes'?'Attending':'Not attending'}${r.m?' — '+r.m:''}`).join('\n'));
+$('rList').addEventListener('click',async e=>{const b=e.target.closest('button[data-a=rdel]');if(!b)return;
+ if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to remove';setTimeout(()=>{b.textContent='Remove';delete b.dataset.c},3000);return}
+ try{await api({action:'delete',id:b.dataset.id});replies=replies.filter(r=>r.id!==b.dataset.id);renderReplies();toast('Reply removed')}catch(err){toast(err.message)}});
+try{if(sessionStorage.getItem('wi-ok')===PIN_HASH)unlock()}catch(e){}
 }
 </script>
 </body>
