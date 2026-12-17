@@ -116,7 +116,19 @@ let guests=ls.get('wi-guests',[]);
 const save=()=>{ls.set('wi-guests',guests);render()};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 function link(g){const slug=g.en.trim().replace(/[\s/?#]+/g,'-')+(g.f?'-and-Family':'');const q=new URLSearchParams();if(g.l==='ur')q.set('l','ur');if(g.ur)q.set('u',g.ur);const qs=q.toString();return location.origin+'/i/'+encodeURIComponent(slug).replace(/%2D/g,'-')+(qs?'?'+qs:'')}
-function msg(g){return `Assalamu alaikum ${g.en}${g.f?' & Family':''},\nYou are warmly invited to the Nikah & Walima of Ibshar Ahmed & Hafsa.\nOpen your invitation: ${link(g)}`}
+function msg(g){return `Assalamu Alaikum, ${g.en}${g.f?' & Family':''}.
+
+You're invited to the wedding of Ibshar Ahmed and Hafsa. We'd love to celebrate with you.
+
+Nikah · Saturday, 26 December 2026 · 5:00 PM
+Walima · Sunday, 27 December 2026 · After Zuhr
+Both events are at Green Paradise, Azad Nagar, Bhatkal.
+
+View your invitation for the details and directions:
+${link(g)}
+
+With love,
+Ibshar Ahmed`}
 function render(){
  const q=$('q').value.trim().toLowerCase(),arr=guests.filter(g=>!q||g.en.toLowerCase().includes(q)||(g.ur||'').includes(q)).sort((a,b)=>(b.t||0)-(a.t||0));
  $('cnt').textContent=`(${guests.length})`;
